@@ -1,11 +1,14 @@
 # AI Content Pipeline (`my-advanced-app`)
 
-A production-structured Flask + Gemini AI application that accepts a **topic** or **article URL** and runs a **4-step content workflow** to generate a complete, structured content package:
+**What it does:** Turns a topic or article into a blog post, five tweets, and a LinkedIn post.
 
-1. **1 Long-Form Markdown Blog Post**
-2. **5 Tweets** (strictly validated at ≤ 280 characters each)
-3. **1 LinkedIn Post** (hook, body takeaways, discussion question, hashtags)
-4. **Structured Editorial Insights** (core thesis, target audience, key points, hooks)
+**Who it helps:** Kenyan digital marketing agencies and small-business marketing teams.
+
+**Problem it solves:** Replaces manually researching a topic and rewriting it for each social platform.
+
+**Stack:** Python, Flask, Google Gemini API, deployed on Render.
+
+**Live demo:** [AI Content Pipeline](https://ai-content-pipeline-gfvi.onrender.com/)
 
 ---
 
