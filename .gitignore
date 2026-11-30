@@ -1,0 +1,15 @@
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+logs/*.log
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
