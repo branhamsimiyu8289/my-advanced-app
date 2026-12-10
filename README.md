@@ -4,7 +4,7 @@
 
 **Who it helps:** Kenyan digital marketing agencies and small-business marketing teams.
 
-**Problem it solves:** Replaces manually researching a topic and rewriting it for each social platform.
+**A problem it solves:** Replaces manually researching a topic and rewriting it for each social platform.
 
 **Stack:** Python, Flask, Google Gemini API, deployed on Render.
 
