@@ -1,4 +1,4 @@
-# AI Content Pipeline (`my-advanced-app`)
+# AI Content Pipeline 
 
 **What it does:** Turns a topic or article into a blog post, five tweets, and a LinkedIn post.
 
