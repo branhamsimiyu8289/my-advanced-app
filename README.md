@@ -1,6 +1,6 @@
 # AI Content Pipeline 
 
-**What it does:** Turns a topic or article into a blog post, five tweets, and a LinkedIn post.
+**What does it do:** Turns a topic or article into a blog post, five tweets, and a LinkedIn post.
 
 **Who it helps:** Kenyan digital marketing agencies and small-business marketing teams.
 
