@@ -161,6 +161,6 @@ Or with `pytest`:
 pytest -v
 ```
 
-## Auther
+## Author
 
 Branham Simiyu 
