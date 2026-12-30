@@ -5,7 +5,7 @@ Transforms a user-supplied topic or article URL into a structured content packag
   1. Input validation & source ingestion (URL scraping or topic framing)
   2. Key insight & thesis extraction (Gemini API)
   3. Long-form Markdown blog post generation (Gemini API)
-  4. Social distribution assets: 5 tweets (<= 280 chars) + 1 LinkedIn post
+  4. Social distribution assets: 5 tweets (<= 280 chars) + 1 LinkedIn post + 1 Facebook post
 
 Includes structured error types, exponential-backoff retries, and Gemini model fallback.
 """
@@ -121,6 +121,7 @@ class ContentPackage:
     blog_post: str
     tweets: list[str]
     linkedin_post: str
+    facebook_post: str = ""
     models_used: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     created_at: str = field(
@@ -323,7 +324,7 @@ def ingest_source(
             content=(
                 f"Topic requested by user: {normalized_value}\n"
                 "Synthesize accurate, practical, high-signal insights suitable for "
-                "a detailed blog article, a 5-part X/Twitter thread, and a LinkedIn post."
+                "a detailed blog article, 5 X/Twitter posts, a LinkedIn post, and a Facebook post."
             ),
             source_url=None,
             word_count=len(normalized_value.split()),
@@ -805,13 +806,13 @@ def generate_social_assets(
     http_client: httpx.Client | None = None,
     base_delay: float = DEFAULT_BASE_DELAY,
     sleep_fn: Callable[[float], None] = time.sleep,
-) -> tuple[list[str], str, list[str], str]:
+) -> tuple[list[str], str, str, list[str], str]:
     """
-    Step 4: Generate 5 tweets (<= 280 chars each) and 1 LinkedIn post as structured JSON.
+    Step 4: Generate 5 tweets (<= 280 chars each), 1 LinkedIn post, and 1 Facebook post as structured JSON.
 
-    Returns (tweets, linkedin_post, warnings, model_used).
+    Returns (tweets, linkedin_post, facebook_post, warnings, model_used).
     """
-    logger.info("Step 4 [generate_social_assets]: Generating 5 tweets and 1 LinkedIn post")
+    logger.info("Step 4 [generate_social_assets]: Generating 5 tweets, 1 LinkedIn post, and 1 Facebook post")
     system_instruction = (
         "You are a senior social media strategist. Return valid JSON only, strictly "
         "respecting platform character limits and requested post formatting."
@@ -832,7 +833,7 @@ Keywords: {keywords_text}
 Blog Post Draft:
 {blog_post[:3500]}
 
-Return a JSON object with exactly two keys:
+Return a JSON object with exactly three keys:
 1. "tweets": array of EXACTLY 5 standalone posts tailored to the topic above.
    - Each post MUST be 240 to 280 characters long (including line breaks and spaces) — aiming for roughly 265-278 characters — and strictly NEVER exceed 280 characters.
    - Every single tweet MUST follow this exact multi-line structure (use \\n\\n between every line/block):
@@ -864,7 +865,13 @@ When people praise you for being a "nice person," pause and reflect.
    - A punchy 1-2 line opening hook
    - Short scannable paragraphs or bullet points
    - A clear discussion question at the end
-   - 3-5 relevant hashtags at the bottom"""
+   - 3-5 relevant hashtags at the bottom
+3. "facebook_post": a single warm, conversational Facebook post (100-200 words) with:
+   - A relatable 1-2 line opening hook that speaks directly to everyday readers
+   - Short, friendly, easy-to-read paragraphs (avoid overly corporate jargon)
+   - A brief practical takeaway or 2-3 simple action lines
+   - A friendly question or call to action encouraging comments and shares
+   - 2-3 relevant hashtags at the bottom"""
 
     raw_text, model_used = call_gemini(
         prompt,
@@ -872,7 +879,7 @@ When people praise you for being a "nice person," pause and reflect.
         system_instruction=system_instruction,
         models=models,
         temperature=0.55,
-        max_output_tokens=1600,
+        max_output_tokens=2200,
         response_mime_type="application/json",
         http_client=http_client,
         base_delay=base_delay,
@@ -884,10 +891,12 @@ When people praise you for being a "nice person," pause and reflect.
         data = _parse_json_object(raw_text)
         raw_tweets = data.get("tweets") if isinstance(data.get("tweets"), list) else []
         linkedin_post = str(data.get("linkedin_post") or "").strip()
+        facebook_post = str(data.get("facebook_post") or "").strip()
     except (ValueError, json.JSONDecodeError) as exc:
         logger.warning("Step 4 JSON parse fallback triggered: %s", exc)
         raw_tweets = []
         linkedin_post = ""
+        facebook_post = ""
         warnings.append("Social assets JSON response was malformed; applied structured fallback.")
 
     tweets, norm_warnings = _normalize_tweets(raw_tweets, insights, source.title)
@@ -904,7 +913,18 @@ When people praise you for being a "nice person," pause and reflect.
             f"What has been your experience with {source.title}?\n\n{hashtags}"
         )
 
-    return tweets, linkedin_post, list(dict.fromkeys(warnings)), model_used
+    if not facebook_post:
+        warnings.append("Generated a fallback Facebook post from the extracted insights.")
+        points = "\n".join(f"- {pt}" for pt in insights.key_points[:3])
+        fb_hashtags = " ".join(f"#{kw.replace(' ', '')}" for kw in insights.keywords[:3]) or "#Tips #Growth"
+        facebook_post = (
+            f"{insights.hooks[0] if insights.hooks else source.title}\n\n"
+            f"{insights.core_thesis}\n\n"
+            f"Here are a few simple takeaways:\n{points}\n\n"
+            f"Have you tried this before? Share your thoughts in the comments or tag someone who needs to see this!\n\n{fb_hashtags}"
+        )
+
+    return tweets, linkedin_post, facebook_post, list(dict.fromkeys(warnings)), model_used
 
 
 def run_content_pipeline(
@@ -923,7 +943,7 @@ def run_content_pipeline(
       1. Ingest topic or fetch & clean URL content
       2. Extract structured key insights
       3. Generate Markdown blog post
-      4. Generate 5 tweets (<= 280 chars) + 1 LinkedIn post
+      4. Generate 5 tweets (<= 280 chars) + 1 LinkedIn post + 1 Facebook post
     """
     cleaned_audience = (audience or "").strip() or "Professionals and curious readers"
     cleaned_tone = (tone or "").strip() or "clear, insightful, and practical"
@@ -958,8 +978,8 @@ def run_content_pipeline(
         sleep_fn=sleep_fn,
     )
 
-    # Step 4: 5 tweets + 1 LinkedIn post
-    tweets, linkedin_post, warnings, model_step4 = generate_social_assets(
+    # Step 4: 5 tweets + 1 LinkedIn post + 1 Facebook post
+    tweets, linkedin_post, facebook_post, warnings, model_step4 = generate_social_assets(
         source,
         insights,
         blog_post,
@@ -990,6 +1010,7 @@ def run_content_pipeline(
         blog_post=blog_post,
         tweets=tweets,
         linkedin_post=linkedin_post,
+        facebook_post=facebook_post,
         models_used=models_used,
         warnings=warnings,
     )

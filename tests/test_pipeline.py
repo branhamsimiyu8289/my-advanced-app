@@ -154,6 +154,13 @@ class ContentPipelineUnitTests(unittest.TestCase):
                     "How are you structuring your content workflows?\n\n"
                     "#AIWorkflows #ContentStrategy #Automation"
                 ),
+                "facebook_post": (
+                    "Tired of rewriting the same post for every platform?\n\n"
+                    "Breaking your workflow into clear steps makes publishing much faster and keeps "
+                    "your message consistent everywhere.\n\n"
+                    "Which platform takes you the most time to write for? Tell us below!\n\n"
+                    "#ContentCreation #MarketingTips"
+                ),
             }
         )
 
@@ -177,6 +184,7 @@ class ContentPipelineUnitTests(unittest.TestCase):
         for tweet in package.tweets:
             self.assertLessEqual(len(tweet), 280)
         self.assertIn("#AIWorkflows", package.linkedin_post)
+        self.assertIn("#ContentCreation", package.facebook_post)
 
         # Verify API key is passed in header, never in URL
         for call in mock_client.post.call_args_list:

@@ -324,7 +324,7 @@
   <div class="container">
     <header>
       <h1>AI <span>Content Pipeline</span></h1>
-      <p class="subtitle">Generate a blog post, five tweets, and a LinkedIn post.</p>
+      <p class="subtitle">Generate a blog post, five tweets, a LinkedIn post, and a Facebook post.</p>
     </header>
 
     <div class="card">
@@ -368,7 +368,7 @@
       <span class="step-pill active">1. Ingesting Source</span>
       <span class="step-pill active">2. Extracting Insights</span>
       <span class="step-pill active">3. Writing Blog Post</span>
-      <span class="step-pill active">4. Crafting 5 Tweets & LinkedIn Post</span>
+      <span class="step-pill active">4. Crafting Tweets, LinkedIn & Facebook</span>
     </div>
 
     <div id="errorAlert" class="alert alert-error"></div>
@@ -387,6 +387,7 @@
         <button type="button" class="tab-btn active" data-tab="blog">Blog Post</button>
         <button type="button" class="tab-btn" data-tab="tweets">5 Tweets</button>
         <button type="button" class="tab-btn" data-tab="linkedin">LinkedIn Post</button>
+        <button type="button" class="tab-btn" data-tab="facebook">Facebook Post</button>
         <button type="button" class="tab-btn" data-tab="insights">Key Insights</button>
       </div>
 
@@ -415,6 +416,14 @@
           <button type="button" class="btn-secondary" id="copyLinkedinBtn">Copy Post</button>
         </div>
         <pre id="linkedinOutput" class="content-box"></pre>
+      </div>
+
+      <div id="tab-facebook" class="tab-panel">
+        <div class="panel-toolbar">
+          <span class="panel-title">Facebook Post</span>
+          <button type="button" class="btn-secondary" id="copyFacebookBtn">Copy Post</button>
+        </div>
+        <pre id="facebookOutput" class="content-box"></pre>
       </div>
 
       <div id="tab-insights" class="tab-panel">
@@ -564,7 +573,7 @@
         `Type: ${pkg.input_type.toUpperCase()}`,
         `Models: ${(pkg.models_used || []).join(", ")}`,
         `Time: ${elapsedMs}ms`,
-        `5 Tweets • 1 Blog • 1 LinkedIn`
+        `5 Tweets • 1 Blog • 1 LinkedIn • 1 Facebook`
       ];
       document.getElementById("metaPills").innerHTML = pills
         .map((p) => `<span class="meta-pill">${p}</span>`)
@@ -577,6 +586,7 @@
 
       document.getElementById("blogOutput").textContent = pkg.blog_post;
       document.getElementById("linkedinOutput").textContent = pkg.linkedin_post;
+      document.getElementById("facebookOutput").textContent = pkg.facebook_post || "";
       document.getElementById("thesisOutput").textContent = pkg.insights.core_thesis;
 
       const pointsEl = document.getElementById("keyPointsOutput");
@@ -614,6 +624,9 @@
     });
     document.getElementById("copyLinkedinBtn").addEventListener("click", (e) => {
       if (latestPackage) copyText(latestPackage.linkedin_post || "", e.currentTarget);
+    });
+    document.getElementById("copyFacebookBtn").addEventListener("click", (e) => {
+      if (latestPackage) copyText(latestPackage.facebook_post || "", e.currentTarget);
     });
     document.getElementById("copyAllTweetsBtn").addEventListener("click", (e) => {
       if (latestPackage) copyText((latestPackage.tweets || []).join("\n\n---\n\n"), e.currentTarget);

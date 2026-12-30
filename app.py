@@ -6,6 +6,7 @@ structured content package:
   - 1 Markdown Blog Post
   - 5 Tweets (<= 280 characters each)
   - 1 LinkedIn Post
+  - 1 Facebook Post
 
 Exposes both a web UI (GET /) and a JSON REST API (POST /api/generate, GET /healthz).
 """

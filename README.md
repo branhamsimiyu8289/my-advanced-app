@@ -1,10 +1,10 @@
-# AI Content Pipeline 
+# AI Content Pipeline (`my-advanced-app`)
 
-**What does it do:** Turns a topic or article into a blog post, five tweets, and a LinkedIn post.
+**What it does:** Turns a topic or article into a blog post, five tweets, a LinkedIn post, and a Facebook post.
 
 **Who it helps:** Kenyan digital marketing agencies and small-business marketing teams.
 
-**A problem it solves:** Replaces manually researching a topic and rewriting it for each social platform.
+**Problem it solves:** Replaces manually researching a topic and rewriting it for each social platform.
 
 **Stack:** Python, Flask, Google Gemini API, deployed on Render.
 
@@ -131,7 +131,8 @@ Runs the 4-step content pipeline for a topic or URL.
     "insights": { "core_thesis": "...", "key_points": ["..."] },
     "blog_post": "# Title\n...",
     "tweets": ["Tweet 1...", "Tweet 2...", "Tweet 3...", "Tweet 4...", "Tweet 5..."],
-    "linkedin_post": "..."
+    "linkedin_post": "...",
+    "facebook_post": "..."
   }
 }
 ```
@@ -160,7 +161,3 @@ Or with `pytest`:
 ```powershell
 pytest -v
 ```
-
-## Author
-
-Branham Simiyu 
