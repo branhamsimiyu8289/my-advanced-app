@@ -453,11 +453,53 @@
       });
     });
 
+    function fallbackCopyText(text) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.top = "-9999px";
+      textarea.style.left = "-9999px";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      textarea.setSelectionRange(0, textarea.value.length);
+      try {
+        return document.execCommand("copy");
+      } catch (_err) {
+        return false;
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
     async function copyText(text, buttonEl) {
-      await navigator.clipboard.writeText(text);
-      const original = buttonEl.textContent;
-      buttonEl.textContent = "Copied!";
-      setTimeout(() => { buttonEl.textContent = original; }, 1500);
+      const value = typeof text === "string" ? text : "";
+      if (!value) return;
+
+      let copied = false;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try {
+          await navigator.clipboard.writeText(value);
+          copied = true;
+        } catch (_err) {
+          copied = false;
+        }
+      }
+
+      if (!copied) {
+        copied = fallbackCopyText(value);
+      }
+
+      if (!buttonEl.dataset.originalLabel) {
+        buttonEl.dataset.originalLabel = buttonEl.textContent;
+      }
+      buttonEl.textContent = copied ? "Copied!" : "Copy failed";
+      if (buttonEl._copyTimer) clearTimeout(buttonEl._copyTimer);
+      buttonEl._copyTimer = setTimeout(() => {
+        buttonEl.textContent = buttonEl.dataset.originalLabel;
+      }, 1500);
     }
 
     function downloadFile(filename, content, mimeType) {
@@ -568,13 +610,13 @@
     }
 
     document.getElementById("copyBlogBtn").addEventListener("click", (e) => {
-      if (latestPackage) copyText(latestPackage.blog_post, e.target);
+      if (latestPackage) copyText(latestPackage.blog_post || "", e.currentTarget);
     });
     document.getElementById("copyLinkedinBtn").addEventListener("click", (e) => {
-      if (latestPackage) copyText(latestPackage.linkedin_post, e.target);
+      if (latestPackage) copyText(latestPackage.linkedin_post || "", e.currentTarget);
     });
     document.getElementById("copyAllTweetsBtn").addEventListener("click", (e) => {
-      if (latestPackage) copyText(latestPackage.tweets.join("\n\n---\n\n"), e.target);
+      if (latestPackage) copyText((latestPackage.tweets || []).join("\n\n---\n\n"), e.currentTarget);
     });
     document.getElementById("downloadBlogBtn").addEventListener("click", () => {
       if (latestPackage) downloadFile("blog-post.md", latestPackage.blog_post, "text/markdown");
