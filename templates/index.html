@@ -300,10 +300,23 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 0.45rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
       font-size: 0.78rem;
       color: var(--muted);
       font-weight: 600;
+    }
+
+    .tweet-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .btn-copy-tweet {
+      padding: 0.2rem 0.6rem;
+      font-size: 0.75rem;
     }
 
     .char-badge {
@@ -404,7 +417,7 @@
 
       <div id="tab-tweets" class="tab-panel">
         <div class="panel-toolbar">
-          <span class="panel-title">5-Tweet Thread</span>
+          <span class="panel-title">5 Standalone Tweets</span>
           <button type="button" class="btn-secondary" id="copyAllTweetsBtn">Copy All 5 Tweets</button>
         </div>
         <div id="tweetsOutput" class="tweet-list"></div>
@@ -605,7 +618,27 @@
 
         const top = document.createElement("div");
         top.className = "tweet-top";
-        top.innerHTML = `<span>Tweet ${idx + 1} of 5</span><span class="char-badge">${tweet.length} / 280 chars</span>`;
+
+        const label = document.createElement("span");
+        label.textContent = `Tweet ${idx + 1}`;
+
+        const actions = document.createElement("div");
+        actions.className = "tweet-actions";
+        const badge = document.createElement("span");
+        badge.className = "char-badge";
+        badge.textContent = `${tweet.length} / 280 chars`;
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn-secondary btn-copy-tweet";
+        copyBtn.textContent = "Copy";
+        copyBtn.addEventListener("click", (e) => {
+          copyText(tweet, e.currentTarget);
+        });
+        actions.appendChild(badge);
+        actions.appendChild(copyBtn);
+
+        top.appendChild(label);
+        top.appendChild(actions);
 
         const body = document.createElement("p");
         body.className = "tweet-body";

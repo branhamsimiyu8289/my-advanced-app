@@ -834,7 +834,9 @@ Blog Post Draft:
 {blog_post[:3500]}
 
 Return a JSON object with exactly three keys:
-1. "tweets": array of EXACTLY 5 standalone posts tailored to the topic above.
+1. "tweets": array of EXACTLY 5 completely standalone X/Twitter posts — NOT a thread.
+   - These will be posted separately on a timeline about 30 minutes apart (0m, +30m, +60m, +90m, +120m).
+   - CRITICAL: Every tweet MUST make complete sense on its own with zero context from the other four. Do NOT number them ("1/5", "Part 2"), do NOT reference previous/next tweets ("earlier", "next up", "as I said", "in the last post"), and vary the opening phrasing and hashtag angle across the 5 posts so they feel fresh when spaced out.
    - Each post MUST be 240 to 280 characters long (including line breaks and spaces) — aiming for roughly 265-278 characters — and strictly NEVER exceed 280 characters.
    - Every single tweet MUST follow this exact multi-line structure (use \\n\\n between every line/block):
      1) A short incomplete opening line (2-4 words) setting up the list
@@ -858,9 +860,8 @@ You will be called stingy, selfish, broke, broken & an Amerix cult follower.
 When people praise you for being a "nice person," pause and reflect.
 
 #ManDay
-   - Make each of the 5 tweets cover a distinct angle from the brief/blog post (e.g., mindset shift, core strategy, common trap, practical habit, closing takeaway).
+   - Make each of the 5 tweets cover a distinct, self-contained angle from the brief/blog post (e.g., mindset shift, core strategy, common trap, practical habit, bold takeaway) with its own distinct opening line.
    - Keep the bullet lines crisp (2-5 words each) so the full formatted tweet lands naturally between 240 and 280 characters with all blank lines and the trailing hashtag intact.
-   - Do NOT add thread numbering like "1/5".
 2. "linkedin_post": a single high-engagement LinkedIn post (150-250 words) with:
    - A punchy 1-2 line opening hook
    - Short scannable paragraphs or bullet points
