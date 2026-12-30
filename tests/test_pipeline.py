@@ -232,6 +232,36 @@ class ContentPipelineUnitTests(unittest.TestCase):
             self.assertLessEqual(len(t), 280)
         self.assertGreaterEqual(len(warnings), 1)
 
+        # Multi-line formatted tweets preserve blank lines, bullets, and trailing hashtag
+        formatted = (
+            "When you start\n\n"
+            "- focusing on your mission\n\n"
+            "- budgeting your income\n\n"
+            "- limiting your expenses\n\n"
+            "- discovering your purpose\n\n"
+            "You will be called stingy, selfish, broke, broken & an Amerix cult follower.\n\n"
+            'When people praise you for being a "nice person," pause and reflect.\n\n'
+            "#ManDay"
+        )
+        self.assertEqual(pipeline._enforce_tweet_limit(formatted), formatted)
+        self.assertLessEqual(len(pipeline._enforce_tweet_limit(formatted)), 280)
+
+        # Overlong formatted tweet trims body while keeping line breaks and trailing hashtag
+        overlong_formatted = (
+            "When you start\n\n"
+            "- building reliable systems every single day\n\n"
+            "- automating repetitive workflows across teams\n\n"
+            "- measuring outputs with clear metrics\n\n"
+            "- cutting noise from every meeting\n\n"
+            "People who love busywork will resist the shift until the results become impossible to ignore.\n\n"
+            "Protect your focus before chasing speed.\n\n"
+            "#Focus"
+        )
+        clamped = pipeline._enforce_tweet_limit(overlong_formatted)
+        self.assertLessEqual(len(clamped), 280)
+        self.assertIn("\n\n- ", clamped)
+        self.assertTrue(clamped.endswith("\n\n#Focus"))
+
 
 class FlaskAppIntegrationTests(unittest.TestCase):
     """Integration tests for Flask routes, API error handling, and logging."""

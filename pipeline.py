@@ -722,11 +722,33 @@ Requirements:
 
 
 def _enforce_tweet_limit(text: str, max_chars: int = TWEET_MAX_CHARS) -> str:
-    """Normalize whitespace and clamp a single tweet to <= 280 characters cleanly."""
-    cleaned = re.sub(r"\s+", " ", text).strip()
+    """Preserve multi-line tweet formatting and clamp to <= max_chars cleanly."""
+    normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+    lines = [re.sub(r"[ \t]+", " ", line).strip() for line in normalized.split("\n")]
+    cleaned = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
     if len(cleaned) <= max_chars:
         return cleaned
-    truncated = cleaned[: max_chars - 3].rsplit(" ", 1)[0].rstrip(" ,;:-")
+
+    # Keep a trailing single hashtag intact when trimming an overlong formatted tweet.
+    paragraphs = cleaned.split("\n\n")
+    if len(paragraphs) >= 2 and re.fullmatch(r"#[A-Za-z0-9_]+", paragraphs[-1]):
+        hashtag = paragraphs[-1]
+        body = "\n\n".join(paragraphs[:-1])
+        suffix = f"\n\n{hashtag}"
+        body_budget = max_chars - len(suffix) - 3
+        if body_budget >= 40:
+            clipped = body[:body_budget]
+            cut = max(clipped.rfind(" "), clipped.rfind("\n"))
+            if cut > 0:
+                clipped = clipped[:cut]
+            clipped = clipped.rstrip(" ,;:-") or body[:body_budget]
+            return f"{clipped}...{suffix}"
+
+    truncated = cleaned[: max_chars - 3]
+    cut = max(truncated.rfind(" "), truncated.rfind("\n"))
+    if cut > 0:
+        truncated = truncated[:cut]
+    truncated = truncated.rstrip(" ,;:-")
     if not truncated:
         truncated = cleaned[: max_chars - 3]
     return f"{truncated}..."
@@ -792,7 +814,7 @@ def generate_social_assets(
     logger.info("Step 4 [generate_social_assets]: Generating 5 tweets and 1 LinkedIn post")
     system_instruction = (
         "You are a senior social media strategist. Return valid JSON only, strictly "
-        "respecting platform character limits."
+        "respecting platform character limits and requested post formatting."
     )
     hooks_text = "\n".join(f"- {h}" for h in insights.hooks)
     keywords_text = ", ".join(insights.keywords) or source.title
@@ -811,11 +833,33 @@ Blog Post Draft:
 {blog_post[:3500]}
 
 Return a JSON object with exactly two keys:
-1. "tweets": array of EXACTLY 5 standalone or thread-friendly tweets.
-   - Tweet 1: strong scroll-stopping hook.
-   - Tweets 2-4: distinct, concrete insights or takeaways.
-   - Tweet 5: crisp conclusion + call to action.
-   - CRITICAL: Every single tweet MUST be strictly 280 characters or fewer.
+1. "tweets": array of EXACTLY 5 standalone posts tailored to the topic above.
+   - Each post MUST be 240 to 280 characters long (including line breaks and spaces) — aiming for roughly 265-278 characters — and strictly NEVER exceed 280 characters.
+   - Every single tweet MUST follow this exact multi-line structure (use \\n\\n between every line/block):
+     1) A short incomplete opening line (2-4 words) setting up the list
+     2) 4 short parallel bullet lines, each starting with "- " (separated by blank lines)
+     3) One punchy contrast, consequence, or reality-check sentence (1 short sentence)
+     4) One sharp closing reflection or takeaway sentence (1 short sentence)
+     5) One single relevant hashtag at the bottom (no extra hashtags)
+   - Format reference (match this exact spacing, rhythm, and ~278-char length — adapt ALL wording to the topic; do NOT copy the reference topic or hashtag):
+When you start
+
+- focusing on your mission
+
+- budgeting your income
+
+- limiting your expenses
+
+- discovering your purpose
+
+You will be called stingy, selfish, broke, broken & an Amerix cult follower.
+
+When people praise you for being a "nice person," pause and reflect.
+
+#ManDay
+   - Make each of the 5 tweets cover a distinct angle from the brief/blog post (e.g., mindset shift, core strategy, common trap, practical habit, closing takeaway).
+   - Keep the bullet lines crisp (2-5 words each) so the full formatted tweet lands naturally between 240 and 280 characters with all blank lines and the trailing hashtag intact.
+   - Do NOT add thread numbering like "1/5".
 2. "linkedin_post": a single high-engagement LinkedIn post (150-250 words) with:
    - A punchy 1-2 line opening hook
    - Short scannable paragraphs or bullet points

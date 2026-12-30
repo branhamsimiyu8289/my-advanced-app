@@ -290,6 +290,12 @@
       background: #f8fafc;
     }
 
+    .tweet-body {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      line-height: 1.5;
+    }
+
     .tweet-top {
       display: flex;
       justify-content: space-between;
@@ -550,6 +556,7 @@
         top.innerHTML = `<span>Tweet ${idx + 1} of 5</span><span class="char-badge">${tweet.length} / 280 chars</span>`;
 
         const body = document.createElement("p");
+        body.className = "tweet-body";
         body.textContent = tweet;
 
         card.appendChild(top);
